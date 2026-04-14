@@ -2,7 +2,7 @@
 
 # get cwd
 cwd="$(pwd)"
-base_dir="${1:-results_se}"   # default = results
+base_dir="${1:-results}"   # default = results
 
 # function to create dir and fail if it exists
 make_dir() {
@@ -16,14 +16,18 @@ make_dir() {
 # hard penalty
 make_dir "$cwd/$base_dir/hard/equil/direct"
 make_dir "$cwd/$base_dir/hard/noneq/direct"
-make_dir "$cwd/$base_dir/hard/stiffness_control/direct"
 
-# log
-make_dir "$cwd/$base_dir/log/equil/indirect"
 
-# harmonic
-for method in direct indirect slowfast; do
-    make_dir "$cwd/$base_dir/harmonic/equil/$method"
-done
+if [[ "$base_dir" == *swift*equilibration* ]]; then        
+    make_dir "$cwd/$base_dir/hard/stiffness_control/direct"
 
-make_dir "$cwd/$base_dir/harmonic/noneq/indirect"
+    # log
+    make_dir "$cwd/$base_dir/log/equil/indirect"
+
+    # harmonic
+    for method in direct indirect slowfast; do
+        make_dir "$cwd/$base_dir/harmonic/equil/$method"
+    done
+
+    make_dir "$cwd/$base_dir/harmonic/noneq/indirect"
+fi

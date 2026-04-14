@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from plotscript import *
 
 """
-Produces Figs. 8 and 9 in paper
+Produces Figs. 8 and 9 in paper, Swift Equilibrium
 """
 
 def set_g(file_name,model_type,plotter):
@@ -53,7 +53,6 @@ def plot_heat(ax,tvec,heatvec,plotter):
     
 def plot_ep(ax,tvec,epvec,plotter):
     ax.plot(tvec,epvec,"-o",label=r"$\mathcal{S}_{t_f}$",markersize=10,color=plotter.c3,zorder=200)
-
 
 def format_plot(ax,tvec,plot_title,plotter):
     
@@ -122,7 +121,8 @@ def plot_inset(ax_equil,results1,results2,plotter,adjust_inset):
     adjust_inset(ax_inset)
 
 
-def make_plot(file_names,
+def make_plot(mode,
+                file_names,
                 model_type,
                 method,
                 constrained_kappa,
@@ -130,7 +130,7 @@ def make_plot(file_names,
                 adjust_subplots_fun,
                 adjust_inset):
 
-    plotter = PlotParams()
+    plotter = PlotParams(mode)
 
     # Plotting the cumulants
     fig = plotter.make_fig()
@@ -241,7 +241,7 @@ def fig9():
     model_type = "harmonic"#["harmonic","control","log","hard"] 
     method = "indirect"
     constrained_kappa = "pass"
-    make_plot(file_names,model_type,method,constrained_kappa,"fig9",adjust_subplots_fig9,adjust_inset_fig9)
+    make_plot("swiftequilibration",file_names,model_type,method,constrained_kappa,"fig9",adjust_subplots_fig9,adjust_inset_fig9)
 
 
 def fig10():
@@ -263,7 +263,7 @@ def fig10():
     model_type = "harmonic"#["harmonic","control","log","hard"] 
     method = "indirect"
     constrained_kappa = "contract"
-    make_plot(file_names,model_type,method,constrained_kappa,"fig10",adjust_subplots_fig10,adjust_inset_fig10)
+    make_plot("swiftequilibration",file_names,model_type,method,constrained_kappa,"fig10",adjust_subplots_fig10,adjust_inset_fig10)
 
 if __name__=="__main__":
    fig9()

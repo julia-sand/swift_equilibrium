@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from plotscript import PlotParams #contains the plotting functions
+from cumulants import plot_all_cumulants
 
 def plot_result(models,methods,file_names,file_out):
     plotter = PlotParams()
@@ -10,12 +11,12 @@ def plot_result(models,methods,file_names,file_out):
     
     fig_out = plotter.make_fig()
     gs_cumulants = plotter.make_gridspec(fig_out)
-    plotter.plot_all_cumulants(fig_out,gs_cumulants,
+    plot_all_cumulants(fig_out,gs_cumulants,
                                     ["hard"],
                                     ["direct"],
                                     ["T3-0_Lambda1-0_eps1_g0-1.csv"],
                                     equil="stiffness_control")
-    plotter.plot_all_cumulants(fig_out,gs_cumulants,
+    plot_all_cumulants(fig_out,gs_cumulants,
                                     ["hard"],
                                     ["direct"],
                                     ["T3-0_Lambda10-0_eps1_g0-1.csv"],

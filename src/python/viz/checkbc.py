@@ -3,9 +3,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from plotscript import PlotParams #contains the plotting functions
+from plotscript import PlotParams 
 
-#verifies boundary conditions of the  a given csv file
+"""verifies boundary conditions of the given csv file"""
 
 if __name__=="__main__":
 

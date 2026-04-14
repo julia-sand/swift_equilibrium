@@ -1,41 +1,36 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from plotscript import PlotParams #contains the plotting functions
+from plotscript import PlotParams,save_figs #contains the plotting functions
+from cumulants import plot_all_cumulants,plot_results
 
-def make_legend(h,l,fig):
-    
-    fig.legend(h,l
-                ,loc="upper center"
-                ,frameon=False
-                ,ncols=2
-                #,handlelength=1
-                #,columnspacing=1.
-                ,bbox_to_anchor=(0.5, -0.05))
-    fig.subplots_adjust(bottom=0.01)
 
-def make_legend_fig56(handles,labels,fig):
+def make_legend_fig56(fig):
     """manually reorder legend entries for better presentation
     args:
         handles: legend handles
         labels: legend labels
         fig: figure to plot legend
     """
+    ax = fig.axes[-1] if fig.axes else None
+    handles,labels = ax.get_legend_handles_labels()
     
     handles = np.concatenate((handles[::2],handles[1::2]),axis=0)
     labels = np.concatenate((labels[::2],labels[1::2]),axis=0)
 
-    make_legend(handles,labels,fig)
+    make_legend(fig,handles,labels)
 
 
-def make_legend_fig1(handles,labels,fig):
+def make_legend_fig1(fig):
+    ax = fig.axes[-1] if fig.axes else None
+    handles,labels = ax.get_legend_handles_labels()
+    
     handles1 = [x for i,x in enumerate(handles) if i!=1] 
     labels1 = [x for i,x in enumerate(labels) if i!=1] 
     handles = np.concatenate(([handles[1]],handles1),axis=0)
     labels = np.concatenate(([labels[1]],labels1),axis=0)
 
-    make_legend(handles,labels,fig)
-
+    make_legend(fig,handles,labels)
 
 def adjust_subplot_fig1(gs):
     plt.subplot(gs[0,:2]).set_ylim((0.86,1.06))
@@ -88,40 +83,14 @@ def adjust_subplot_fig8(gs):
     plt.subplot(gs[0,4:]).set_ylim((-0.55,0.25))
     plt.subplot(gs[1,3:]).yaxis.set_label_coords(-0.12,0.5)
 
-def plot_result(models,methods,file_names,equil,constrained_kappa,
-                adjust_subplot,make_legend=make_legend):
-    plotter = PlotParams()
-
-    #uncomment if you want the label
-    #param_label = plotter.make_paramlabel(file_name)
-    
-    fig_out = plotter.make_fig()
-    gs_cumulants = plotter.make_gridspec(fig_out)
-    plotter.plot_all_cumulants(fig_out,gs_cumulants,
-                                    models,
-                                    methods,
-                                    file_names,
-                                    equil=equil,constrained_kappa=constrained_kappa)
-
-    
-    adjust_subplot(gs_cumulants)
-    h,l = plt.subplot(gs_cumulants[1,:3]).get_legend_handles_labels()
-    make_legend(h,l,fig_out)
-
-    return fig_out
-
-def save_figs(fig,file_out):
-
-    fig.savefig(f"plots/{file_out}.png", bbox_inches="tight")
-    fig.savefig(f"plots/{file_out}.pdf", format="pdf", bbox_inches="tight")
-    fig.savefig(f"plots/{file_out}.eps", format="eps", bbox_inches="tight")
-    return
 
 def fig1():
     file_names =  ["T3-0_Lambda1-4_eps1_g0-01.csv","T3-0_Lambda1-4_eps1_g0-001.csv","T3-0_Lambda1-4_eps1_g0-0001.csv"]
     models = ["harmonic"] #"harmonic",
-    methods = ["slowfast","direct"]#["slowfast","direct","indirect"]
+    methods = ["slowfast","direct"] #["slowfast","direct","indirect"]
     fig_out = plot_result(models,methods,file_names, ["equil"],"none",adjust_subplot_fig1,make_legend_fig1)
+    make_legend_fig1(fig_out)
+    
     save_figs(fig_out,"fig1")
     plt.close()
 
@@ -130,6 +99,8 @@ def fig2():
     models = ["log","hard"] #"harmonic",
     methods = ["direct","indirect"]
     fig_out = plot_result(models,methods,file_names, ["equil"],"none",adjust_subplot_fig2)
+    make_legend(fig_out)
+
     save_figs(fig_out,"fig2")
 
     plt.close()
@@ -139,6 +110,7 @@ def fig3():
     models = ["harmonic"] #"harmonic",
     methods = ["direct","indirect"]
     fig_out = plot_result(models,methods,file_names, ["equil"],"contract",adjust_subplot_fig3)
+    make_legend(fig_out)
     save_figs(fig_out,"fig3")
 
     plt.close()
@@ -148,7 +120,7 @@ def fig5():
     models = ["hard"] #"harmonic",
     methods = ["direct"]
     fig_out = plot_result(models,methods,file_names, ["equil","stiffness_control"],"constrained_kappa",adjust_subplot_fig5,make_legend_fig56)
-    h,l = plt.gca().get_legend_handles_labels()
+    make_legend_fig56(fig_out)
     save_figs(fig_out,"fig5")
     plt.close()
 
@@ -159,6 +131,7 @@ def fig6():
     models = ["hard"] #"harmonic",
     methods = ["direct"]
     fig_out = plot_result(models,methods,file_names, ["equil","stiffness_control"],"negative_constrained_kappa_small",adjust_subplot_fig6,make_legend_fig56)
+    make_legend_fig56(fig_out)
     save_figs(fig_out,"fig6")
     plt.close()
 
@@ -168,6 +141,8 @@ def fig7():
     models = ["harmonic"] #"harmonic",
     methods = ["indirect","direct"]
     fig_out = plot_result(models,methods,file_names, ["noneq"],"none",adjust_subplot_fig7)
+    make_legend(fig_out)
+
     save_figs(fig_out,"fig7")
     plt.close()
 
@@ -178,6 +153,7 @@ def fig8():
     models = ["harmonic"] #"harmonic",
     methods = ["indirect","direct"]
     fig_out = plot_result(models,methods,file_names, ["noneq"],"contract",adjust_subplot_fig8)
+    make_legend(fig_out)
     save_figs(fig_out,"fig8")
     plt.close()
 

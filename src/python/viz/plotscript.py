@@ -15,6 +15,28 @@ present our results
 
 """ 
 
+def make_legend(fig,h=None,l=None):
+    
+    if ((h is None) or (l is None)):
+        ax = fig.axes[-1] if fig.axes else None
+        h,l = ax.get_legend_handles_labels()
+    
+    fig.legend(h,l
+                ,loc="upper center"
+                ,frameon=False
+                ,ncols=2
+                #,handlelength=1
+                #,columnspacing=1.
+                ,bbox_to_anchor=(0.5, -0.05))
+    fig.subplots_adjust(bottom=0.01)
+
+def save_figs(fig,file_out):
+
+    fig.savefig(f"plots_test/{file_out}.png", bbox_inches="tight")
+    fig.savefig(f"plots_test/{file_out}.pdf", format="pdf", bbox_inches="tight")
+    fig.savefig(f"plots_test/{file_out}.eps", format="eps", bbox_inches="tight")
+    return
+
 def update_mpl():
     """
     Sets default parameters for any matplotlib plotting formatting
@@ -31,15 +53,16 @@ def update_mpl():
 
 
 class PlotParams():
-    def __init__(self):
+    def __init__(self,mode="swiftequilibrium"):
         
         update_mpl()
 
-        
+        self.mode = mode #set the mode
+        self.foldername = f"results_{mode}"
+
         self.c1 = "#1f77b4" #darkblue, DIRECT
         self.c2 = '#ff7f0e' #orange, INDIRECT
         self.c3 = '#2ca02c' #green SLOWFAST
-
 
     def plot_func(self,ax,x,y,legendlabel,linestyle="solid"):
         """Simple plot and formatting to plot one line of data. Used for plotting
@@ -115,6 +138,7 @@ class PlotParams():
         return param_label        
     
     def get_g(self,file_name):
+        
         params = self.get_params(file_name)
 
         return self.get_param_value(params[3])
@@ -132,8 +156,12 @@ class PlotParams():
 
         return self.get_param_value(params[0])
 
-
-    def get_data(self,model_type,method,equil,file_name,constrained_kappa):
+    def get_data(self,
+                    model_type,
+                    method,
+                    equil,
+                    file_name,
+                    constrained_kappa):
         """
         function which gets the filepath of model and method 
         
@@ -141,7 +169,7 @@ class PlotParams():
         """
 
         #currloc = 
-        folder_path = os.path.dirname( __file__ )+f"/../../../results/{model_type}/"+ f"{equil}/"+ f"{method}/"
+        folder_path = os.path.dirname( __file__ )+f"/../../../{self.foldername}"+f"/{model_type}/"+ f"{equil}/"+ f"{method}/"
         
         if constrained_kappa=="constrained_kappa":
             folder_path = folder_path + "constrained_kappa/"
@@ -180,7 +208,6 @@ class PlotParams():
 
     def plot_func_cumulants(self,ax,xseries,c_ind,label_ind,filter_delta,**params_dict):
                                                
-        
         legendlabel = self.get_legend_label(params_dict["model_type"],params_dict["method"],params_dict["paramlabel"],params_dict["file_name"])
         if params_dict["method"] =="direct":
             if params_dict["equil"]=="stiffness_control":
@@ -234,107 +261,12 @@ class PlotParams():
         
         return gs_cumulants
 
-
     def make_cumulant_dictionary(self,base_dict,update_params):
         dict_temp = base_dict.copy()
 
         dict_temp.update(update_params)
         return dict_temp
 
-
-    def plot_all_cumulants(self,fig,gs_cumulants,models,methods,file_names,equil,constrained_kappa):
-        """
-        Plots the data of specified parameters (via the filename) and returns matplotlib figure.
-        """
-
-        label_ind = 1
-        c_ind = 1
-        xmax = 0
-
-        for eq in equil:
-            for file_name in file_names:
-                
-                param_label = self.make_paramlabel(file_name)
-                #pdb.set_trace()
-                for model_type in models:
-                    for method in methods:
-                        #legendlabel=f"{model_type}, {method}"
-
-                        try:   
-                            df = self.get_data(model_type,method,eq,file_name,constrained_kappa)
-
-                            #use stiffness as a control in the plot for all values
-                            if "stiffness_control" in equil:
-                                eq_temp = "stiffness_control"
-                                filter_delta=50
-                                label_ind += 1
-                            else:
-                                eq_temp = eq
-                                filter_delta=None
-                            if "slowfast" in methods:
-                                c_temp = "slowfast"
-                            else:
-                                c_temp = "0"
-                    
-
-                            plot_params_all = dict(tseries= df.t.to_numpy(),
-                                                    model_type=model_type,
-                                                    method=method,
-                                                    paramlabel= param_label,
-                                                    equil=eq,
-                                                    file_name=file_name)
-
-                            ax =plt.subplot(gs_cumulants[0, 2:4]) if eq_temp!="stiffness_control" else plt.subplot(gs_cumulants[0,3:])
-                            self.format_subplot(ax,df.x1.to_numpy(),label_ind,c_ind,filter_delta,**plot_params_all)
-                            ax=plt.subplot(gs_cumulants[0, 0:2]) if eq_temp!="stiffness_control" else plt.subplot(gs_cumulants[0,:3])
-                            self.format_subplot(ax,df.x3.to_numpy(),label_ind,c_ind,filter_delta,**plot_params_all)
-                            ax=plt.subplot(gs_cumulants[0, 4:]) if eq_temp!="stiffness_control" else plt.subplot(gs_cumulants[1,:3])
-                            self.format_subplot(ax,df.x2.to_numpy(),label_ind,c_ind,filter_delta,**plot_params_all)
-                            ax=plt.subplot(gs_cumulants[1,:3]) if eq_temp!="stiffness_control" else plt.subplot(gs_cumulants[1,3:])
-                            self.format_subplot(ax,df.kappa.to_numpy(),label_ind,c_ind,filter_delta,**plot_params_all)
-                            
-                            
-                            if (method =="direct" or (model_type=="control" and eq==False)):
-                                lambda_series = np.gradient(df["kappa"].to_numpy(),df.t.to_numpy())
-                            
-                            elif method =="slowfast":
-                            
-                                lambda_series = self.get_slowfast_y4(df,self.get_g(file_name))
-                           
-                            else:
-                            
-                                lambda_series = self.b(df.y4,model_type,self.get_Lambda(file_name),self.get_g(file_name))
-
-                            ax = plt.subplot(gs_cumulants[1, 3:]) if eq_temp!="stiffness_control" else None                                      
-                            self.format_subplot(ax,lambda_series,label_ind,c_ind,filter_delta,**plot_params_all)
-                            #c_ind += 1
-                            if method =="slowfast":
-                                c_ind += 1
-                           
-                            #get max time for x axis adjusting
-                            xmax = np.maximum(xmax, df.t.max())
-
-                        except FileNotFoundError:
-                            pass
-                                                
-        plt.subplots_adjust(wspace=0.5)
-        xloc = 0.02 if eq_temp!="stiffness_control" else (2/3)*0.02
-        yloc= 0.88
-                                                    
-        if eq_temp!="stiffness_control":
-            self.add_labels(plt.subplot(gs_cumulants[0,0:2]),xmax,"(a)",xloc,yloc,r"Mom. Variance, $\mathscr{x}^{(3)}_t$") #mom variance 
-            self.add_labels(plt.subplot(gs_cumulants[0,2:4]),xmax,"(b)",xloc,yloc,r"Position Variance, $\mathscr{x}^{(1)}_t$") #pos variance
-            self.add_labels(plt.subplot(gs_cumulants[0,4:]),xmax,"(c)",xloc,yloc,r"Cross Correlation, ${\mathscr{x}}^{(2)}_t$") #x correlation
-            self.add_labels(plt.subplot(gs_cumulants[1,:3]),xmax,"(d)",xloc*(2/3),yloc,r"Stiffness, $\mathscr{k}_t$") #stiffness
-            self.add_labels(plt.subplot(gs_cumulants[1,3:]),xmax,"(e)",xloc*(2/3),yloc,r"Control, $\lambda_t$") #control , lambda
-        else: 
-            self.add_labels(plt.subplot(gs_cumulants[0,:3]),xmax,"(a)",xloc*(2/3),yloc,r"Mom. Variance, $\mathscr{x}^{(3)}_t$") #mom variance
-            self.add_labels(plt.subplot(gs_cumulants[0,3:]),xmax,"(b)",xloc*(2/3),yloc,r"Position Variance, $\mathscr{x}^{(1)}_t$") #pos variance
-            self.add_labels(plt.subplot(gs_cumulants[1,:3]),xmax,"(c)",xloc*(2/3),yloc,r"Cross Correlation, $\mathscr{x}^{(2)}_t$") #x correlation
-            self.add_labels(plt.subplot(gs_cumulants[1,3:]),xmax,"(d)",xloc*(2/3),yloc,r"Stiffness, $\mathscr{k}_t$") #stiffness
-
-        return fig
-  
     def add_labels(self,ax,xmax,letter_label,xloc,yloc,ylabel):
 
         #add axis labels 
@@ -414,26 +346,30 @@ class PlotParams():
         W_T
         """
 
-        term1 = 0.5*(df.kappa.to_numpy()[-1]*df.x1.to_numpy()[-1] - df.kappa.to_numpy()[0]*df.x1.to_numpy()[0])
-        return term1 + self.compute_heat(df) 
-
-    
+        if self.mode=="swiftequilibrium":
+            term1 = 0.5*(df.kappa.to_numpy()[-1]*df.x1.to_numpy()[-1] - df.kappa.to_numpy()[0]*df.x1.to_numpy()[0])
+            return term1 + self.compute_heat(df) 
+        else:
+            return 0
 
     def gibbs_shannon_entropy(self,mom,pos):
         """
         See Eq. (12)
         """
 
-        return 0#np.log()
+        return 0 #np.log()
     
     def compute_entropy_production(self,df):
         """
         See Eq. (12)
         """
 
-        term1 = 0.5*np.log(df.x1.to_numpy()[-1]/df.x1.to_numpy()[0])
-        return term1 + self.compute_heat(df) 
+        if self.mode=="swiftequilibrium":
 
+            term1 = 0.5*np.log(df.x1.to_numpy()[-1]/df.x1.to_numpy()[0])
+            return term1 + self.compute_heat(df) 
+        else:
+            return 0 
 
     def compute_cost(self,df,g,Lambda,model_type):
         """
