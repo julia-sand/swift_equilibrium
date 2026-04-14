@@ -30,18 +30,18 @@ def compute_data(plotter,file_names,model_type,method,equil,constrained_kappa):
     #pdb.set_trace()
     
     for file_name in file_names:
-        try:
-            df = plotter.get_data(model_type,method,equil,file_name,constrained_kappa)
+        #try:
+        df = plotter.get_data(model_type,method,equil,file_name,constrained_kappa)
 
-            work_vec = np.append(work_vec, plotter.compute_work(df))
-            heat_vec = np.append(heat_vec, plotter.compute_heat(df))
-            ep_vec = np.append(ep_vec, plotter.compute_entropy_production(df))
-            cost_vec = np.append(cost_vec, plotter.compute_cost(df,set_g(file_name,model_type,plotter),plotter.get_Lambda(file_name),model_type))
+        work_vec = np.append(work_vec, plotter.compute_work(df,file_name))
+        heat_vec = np.append(heat_vec, plotter.compute_heat(df,file_name))
+        ep_vec = np.append(ep_vec, plotter.compute_entropy_production(df,file_name))
+        #cost_vec = np.append(cost_vec, plotter.compute_cost(df,set_g(file_name,model_type,plotter),plotter.get_Lambda(file_name),model_type))
 
-            T_vec = append_Tf(plotter,file_name,T_vec)
+        T_vec = append_Tf(plotter,file_name,T_vec)
 
-        except (FileNotFoundError,ValueError):
-            pass
+        #except (FileNotFoundError,ValueError):
+        #    pass
     
     return T_vec,work_vec,heat_vec,ep_vec,cost_vec
 
@@ -118,19 +118,19 @@ def plot_inset(ax_equil,results1,results2,plotter,adjust_inset):
     ax_inset.legend(frameon=False,
             loc="lower right",
             handletextpad=-0.05)
-    adjust_inset(ax_inset)
+
+    if adjust_inset is not None:
+        adjust_inset(ax_inset)
 
 
-def make_plot(mode,
+def make_plot(plotter,
                 file_names,
                 model_type,
                 method,
                 constrained_kappa,
                 file_out,
-                adjust_subplots_fun,
-                adjust_inset):
-
-    plotter = PlotParams(mode)
+                adjust_subplots_fun=None,
+                adjust_inset=None):
 
     # Plotting the cumulants
     fig = plotter.make_fig()
@@ -149,7 +149,9 @@ def make_plot(mode,
     plot_work(ax_equil,results1[0],results1[1],plotter)
     plot_heat(ax_equil,results1[0],results1[2],plotter)
 
+    print(results1)
     if constrained_kappa!="contract":
+        print("hello")
         ax1,ax2 = make_split_gs_subplot(fig,gs)
         plot_ep(ax1,results2[0],results2[3],plotter)
         plot_work(ax2,results2[0],results2[1],plotter)
@@ -160,8 +162,10 @@ def make_plot(mode,
         ax2.set_ylabel(None)
         ax2.xaxis.set_label_coords(0.5,-0.12)
         ax2.set_xlabel(None)
-        adjust_subplots_fun(ax1,ax2,ax_equil)
         ax1.plot(results2[0],np.zeros(len(results2[0])),"--",color="gray",zorder=0,alpha=0.5)
+
+        if adjust_subplots_fun is not None:
+            adjust_subplots_fun(ax1,ax2,ax_equil)
 
         #hide noneq axis if splitting the yax 
         ax_noneq.patch.set_alpha(0)
@@ -176,7 +180,10 @@ def make_plot(mode,
         plot_work(ax_noneq,results2[0],results2[1],plotter)
         plot_heat(ax_noneq,results2[0],results2[2],plotter)
         ax_noneq.plot(results2[0],np.zeros(len(results2[0])),"--",color="gray",zorder=0)
-        adjust_subplots_fun(ax_noneq,None,ax_equil)
+    
+        if adjust_subplots_fun is not None:
+            adjust_subplots_fun(ax_noneq,None,ax_equil)
+    
         ax_noneq.text(x=0.02,y=0.95,s="(b)",
             fontweight="bold",transform=ax_noneq.transAxes,zorder=1000)
     
@@ -241,7 +248,9 @@ def fig9():
     model_type = "harmonic"#["harmonic","control","log","hard"] 
     method = "indirect"
     constrained_kappa = "pass"
-    make_plot("swiftequilibration",file_names,model_type,method,constrained_kappa,"fig9",adjust_subplots_fig9,adjust_inset_fig9)
+    plotter = PlotParams("swiftequilibration")
+
+    make_plot(plotter,file_names,model_type,method,constrained_kappa,"fig9",adjust_subplots_fig9,adjust_inset_fig9)
 
 
 def fig10():
@@ -263,7 +272,9 @@ def fig10():
     model_type = "harmonic"#["harmonic","control","log","hard"] 
     method = "indirect"
     constrained_kappa = "contract"
-    make_plot("swiftequilibration",file_names,model_type,method,constrained_kappa,"fig10",adjust_subplots_fig10,adjust_inset_fig10)
+    plotter = PlotParams("swiftequilibration")
+
+    make_plot(plotter,file_names,model_type,method,constrained_kappa,"fig9",adjust_subplots_fig9,adjust_inset_fig9)
 
 if __name__=="__main__":
    fig9()

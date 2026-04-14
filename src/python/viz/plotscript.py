@@ -10,9 +10,7 @@ from scipy.ndimage import generic_filter
 import scipy.ndimage as sc
 
 """
-This file contains all the utility and plotting functions to make the plots that 
-present our results
-
+This file contains all the main utility and plotting functions to make the plots
 """ 
 
 def make_legend(fig,h=None,l=None):
@@ -51,7 +49,6 @@ def update_mpl():
     mpl.rcParams['legend.fontsize'] = 20
     mpl.rcParams['axes.labelpad'] = -0.8
 
-
 class PlotParams():
     def __init__(self,mode="swiftequilibrium"):
         
@@ -63,6 +60,8 @@ class PlotParams():
         self.c1 = "#1f77b4" #darkblue, DIRECT
         self.c2 = '#ff7f0e' #orange, INDIRECT
         self.c3 = '#2ca02c' #green SLOWFAST
+
+        self.cosphi0 = 0
 
     def plot_func(self,ax,x,y,legendlabel,linestyle="solid"):
         """Simple plot and formatting to plot one line of data. Used for plotting
@@ -142,6 +141,18 @@ class PlotParams():
         params = self.get_params(file_name)
 
         return self.get_param_value(params[3])
+
+    def get_Q(self,file_name):
+        
+        params = self.get_params(file_name)
+
+        return self.get_param_value(params[3])
+
+    def get_alpha(self,file_name):
+        
+        params = self.get_params(file_name)
+
+        return self.get_param_value(params[2])
 
     def get_Lambda(self,file_name):
         params = self.get_params(file_name)
@@ -332,15 +343,19 @@ class PlotParams():
         return (df.kappa.to_numpy()*df.x1.to_numpy()-1)**2
         #df.kappa.to_numpy()*(df.kappa.to_numpy()*df.x1.to_numpy()-1) 
 
-    def compute_heat(self,df):
+    def compute_heat(self,df,filename=None):
         """
         See Eq. (11).
         Q_T
         """
-        
-        return self.integrator(df.x3.to_numpy(),df.t.to_numpy()) - df.t.to_numpy()[-1]  
-    
-    def compute_work(self,df):
+       
+        if self.mode=="swiftequilibration":
+            return self.integrator(df.x3.to_numpy(),df.t.to_numpy()) - df.t.to_numpy()[-1]  
+        else: 
+            assert filename is not None, "Filename must be given to compute this quantity for first order cumulants."
+            return self.integrator(df.mu2.to_numpy()**2,df.t.to_numpy())/self.get_Q(filename) - (self.cosphi0**2)*df.t.to_numpy()[-1]/(self.get_alpha(filename)*self.get_Q(filename))  
+
+    def compute_work(self,df,filename=None):
         """
         See Eq. (10)
         W_T
@@ -350,7 +365,10 @@ class PlotParams():
             term1 = 0.5*(df.kappa.to_numpy()[-1]*df.x1.to_numpy()[-1] - df.kappa.to_numpy()[0]*df.x1.to_numpy()[0])
             return term1 + self.compute_heat(df) 
         else:
-            return 0
+            term1 = df.mu3.to_numpy()[-1]*df.mu1.to_numpy()[-1] - df.mu3.to_numpy()[0]*df.mu1.to_numpy()[0]
+            term2 = self.cosphi0*(df.mu1.to_numpy()[-1]**2-df.mu1.to_numpy()[0]**2)
+            term3 = df.mu2.to_numpy()[-1]**2-df.mu2.to_numpy()[0]**2
+            return term1 + term2/2 + term3/2 + self.compute_heat(df,filename)
 
     def gibbs_shannon_entropy(self,mom,pos):
         """
@@ -359,7 +377,7 @@ class PlotParams():
 
         return 0 #np.log()
     
-    def compute_entropy_production(self,df):
+    def compute_entropy_production(self,df,filename):
         """
         See Eq. (12)
         """
@@ -368,20 +386,23 @@ class PlotParams():
 
             term1 = 0.5*np.log(df.x1.to_numpy()[-1]/df.x1.to_numpy()[0])
             return term1 + self.compute_heat(df) 
-        else:
-            return 0 
+        else: #first order cumulants 
+            assert filename is not None, "Filename must be given."
+            return self.compute_heat(df,filename)  
 
     def compute_cost(self,df,g,Lambda,model_type):
         """
         This is C_T
         """
 
-        alpha = 0.1 if model_type=="control" else 0  
-        V = np.trapz(self.get_Vfun(df,Lambda,g,model_type),df.t.to_numpy()) 
-        S = np.trapz(self.control_penalty_S(df),df.t.to_numpy())
-        
-        return self.compute_work(df) + g*V + alpha*S
-
+        if self.mode=="swiftequilibration":
+            alpha = 0.1 if model_type=="control" else 0  
+            V = np.trapz(self.get_Vfun(df,Lambda,g,model_type),df.t.to_numpy()) 
+            S = np.trapz(self.control_penalty_S(df),df.t.to_numpy())
+            
+            return self.compute_work(df) + g*V + alpha*S
+        else:
+            return 0
 
     def reconstruct_kappa(self,t,x1,x2,x3):
         """
