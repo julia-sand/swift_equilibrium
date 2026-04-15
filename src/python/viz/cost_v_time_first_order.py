@@ -5,8 +5,8 @@ from plotscript import PlotParams
 def fig1_test():
 
     #input file
-    file_names = ["T2_Lambda2_alpha10_Q5_.csv",
-                  "T3_Lambda2_alpha10_Q5_.csv",
+    file_names = [#"T2_Lambda2_alpha10_Q5_.csv",
+                  #"T3_Lambda2_alpha10_Q5_.csv",
                   "T4_Lambda2_alpha10_Q5_.csv",
                   "T5_Lambda2_alpha10_Q5_.csv",
                   "T6_Lambda2_alpha10_Q5_.csv",

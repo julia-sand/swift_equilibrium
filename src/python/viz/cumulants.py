@@ -191,10 +191,10 @@ def plot_first_order_cumulants(plotter,fig,gs_cumulants,file_names,equil):
     return
 
 def test_fig_first_order_cumulants():
-    file_names =  ["T5_Lambda2_alpha10_Q5_.csv"]#,"T3-0_Lambda1-4_eps1_g0-01.csv"]
+    file_names =  ["T50_Lambda2_alpha10_Q5_.csv"]#,"T3-0_Lambda1-4_eps1_g0-01.csv"]
                    
     fig_out = plot_first_order_result(file_names, ["equil","noneq"])
-    save_figs(fig_out,"test_fig")
+    save_figs(fig_out,"test_fig_40")
     make_legend(fig_out)
     plt.close()
 

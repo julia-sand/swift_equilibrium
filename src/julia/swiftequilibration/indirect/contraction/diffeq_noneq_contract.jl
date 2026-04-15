@@ -10,7 +10,7 @@ two gaussian states
 include("../../../getfilename.jl")
 
 function solve_indirect(ARGS)
-    print("hello")
+
     T,g = parse(Float64,ARGS[1]),parse(Float64,ARGS[2])
     epsilon = 1
     Lambda = sqrt(2)

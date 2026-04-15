@@ -149,9 +149,7 @@ def make_plot(plotter,
     plot_work(ax_equil,results1[0],results1[1],plotter)
     plot_heat(ax_equil,results1[0],results1[2],plotter)
 
-    print(results1)
     if constrained_kappa!="contract":
-        print("hello")
         ax1,ax2 = make_split_gs_subplot(fig,gs)
         plot_ep(ax1,results2[0],results2[3],plotter)
         plot_work(ax2,results2[0],results2[1],plotter)

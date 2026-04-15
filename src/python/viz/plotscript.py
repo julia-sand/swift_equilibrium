@@ -61,7 +61,7 @@ class PlotParams():
         self.c2 = '#ff7f0e' #orange, INDIRECT
         self.c3 = '#2ca02c' #green SLOWFAST
 
-        self.cosphi0 = 0
+        self.cosphi0 = 0.5
 
     def plot_func(self,ax,x,y,legendlabel,linestyle="solid"):
         """Simple plot and formatting to plot one line of data. Used for plotting
@@ -146,6 +146,7 @@ class PlotParams():
         
         params = self.get_params(file_name)
 
+        #print("Q=",self.get_param_value(params[3]))
         return self.get_param_value(params[3])
 
     def get_alpha(self,file_name):
@@ -353,7 +354,7 @@ class PlotParams():
             return self.integrator(df.x3.to_numpy(),df.t.to_numpy()) - df.t.to_numpy()[-1]  
         else: 
             assert filename is not None, "Filename must be given to compute this quantity for first order cumulants."
-            return self.integrator(df.mu2.to_numpy()**2,df.t.to_numpy())/self.get_Q(filename) - (self.cosphi0**2)*df.t.to_numpy()[-1]/(self.get_alpha(filename)*self.get_Q(filename))  
+            return self.integrator(df.mu2.to_numpy()**2,df.t.to_numpy())/self.get_Q(filename) #- (self.cosphi0**2)*df.t.to_numpy()[-1]/(self.get_alpha(filename)*self.get_Q(filename))  
 
     def compute_work(self,df,filename=None):
         """
@@ -368,7 +369,10 @@ class PlotParams():
             term1 = df.mu3.to_numpy()[-1]*df.mu1.to_numpy()[-1] - df.mu3.to_numpy()[0]*df.mu1.to_numpy()[0]
             term2 = self.cosphi0*(df.mu1.to_numpy()[-1]**2-df.mu1.to_numpy()[0]**2)
             term3 = df.mu2.to_numpy()[-1]**2-df.mu2.to_numpy()[0]**2
-            return term1 + term2/2 + term3/2 + self.compute_heat(df,filename)
+            print("t1 =",term1)
+            print("T2 =",term2)
+            print("T3=",term3)
+            return term1 + term2/2 + term3/2 + self.compute_heat(df,filename) 
 
     def gibbs_shannon_entropy(self,mom,pos):
         """
@@ -386,9 +390,10 @@ class PlotParams():
 
             term1 = 0.5*np.log(df.x1.to_numpy()[-1]/df.x1.to_numpy()[0])
             return term1 + self.compute_heat(df) 
+        
         else: #first order cumulants 
             assert filename is not None, "Filename must be given."
-            return self.compute_heat(df,filename)  
+            return self.integrator(df.mu2.to_numpy()**2,df.t.to_numpy())/self.get_Q(filename)  
 
     def compute_cost(self,df,g,Lambda,model_type):
         """
