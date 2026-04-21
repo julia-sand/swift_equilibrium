@@ -61,7 +61,7 @@ class PlotParams():
         self.c2 = '#ff7f0e' #orange, INDIRECT
         self.c3 = '#2ca02c' #green SLOWFAST
 
-        self.cosphi0 = 0.5
+        self.cosphi0 = 0.2
 
     def plot_func(self,ax,x,y,legendlabel,linestyle="solid"):
         """Simple plot and formatting to plot one line of data. Used for plotting
@@ -93,10 +93,12 @@ class PlotParams():
                 final time to set x axis limit
         """
         
-        
+        tmargin = Tf*0.1
+
+        ax.set_ylabel(ylabel)
         ax.set_xlabel(r'$t_f$')#,fontsize=self.fontsizetitles)
         #ax.tick_params(labelsize=self.fontsizeticks)
-        ax.set_xlim((-0.5+ti,Tf+0.5))
+        ax.set_xlim((-tmargin+ti,Tf+tmargin))
 
     def filter_(self,x,filter_delta = None):
         """Convenient function to apply a simple smoothing filter to
@@ -356,7 +358,10 @@ class PlotParams():
             assert filename is not None, "Filename must be given to compute this quantity for first order cumulants."
             return self.integrator(df.mu2.to_numpy()**2,df.t.to_numpy())/self.get_Q(filename) #- (self.cosphi0**2)*df.t.to_numpy()[-1]/(self.get_alpha(filename)*self.get_Q(filename))  
 
-    def compute_work(self,df,filename=None):
+    def compute_work(self,df,filename=None,
+                        mu1final=None,
+                        mu2final=None,
+                        mu3final=None):
         """
         See Eq. (10)
         W_T
@@ -366,13 +371,19 @@ class PlotParams():
             term1 = 0.5*(df.kappa.to_numpy()[-1]*df.x1.to_numpy()[-1] - df.kappa.to_numpy()[0]*df.x1.to_numpy()[0])
             return term1 + self.compute_heat(df) 
         else:
-            term1 = df.mu3.to_numpy()[-1]*df.mu1.to_numpy()[-1] - df.mu3.to_numpy()[0]*df.mu1.to_numpy()[0]
-            term2 = self.cosphi0*(df.mu1.to_numpy()[-1]**2-df.mu1.to_numpy()[0]**2)
-            term3 = df.mu2.to_numpy()[-1]**2-df.mu2.to_numpy()[0]**2
-            print("t1 =",term1)
-            print("T2 =",term2)
-            print("T3=",term3)
-            return term1 + term2/2 + term3/2 + self.compute_heat(df,filename) 
+            if mu3final is None:
+                mu3final = df.mu3.to_numpy()[-1]
+            if mu1final is None:
+                mu1final = df.mu1.to_numpy()[-1]
+            if mu2final is None:
+                mu2final = df.mu2.to_numpy()[-1]
+
+            term1 = mu3final*mu1final - df.mu3.to_numpy()[0]*df.mu1.to_numpy()[0]
+            term2 = self.cosphi0*(mu1final**2-df.mu1.to_numpy()[0]**2)
+            term3 = mu2final**2-df.mu2.to_numpy()[0]**2
+            energy_variation = term1 + term2/2 + term3/2
+            return energy_variation + self.compute_heat(df,filename) 
+
 
     def gibbs_shannon_entropy(self,mom,pos):
         """
