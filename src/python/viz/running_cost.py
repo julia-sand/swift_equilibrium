@@ -51,7 +51,7 @@ def running_cost_plot(file_name,file_out,models,methods,equil,plotter):
             plotter.plot_func(ax1,
                         times_vec,np.array(heat_fun),legendlabel=r"Heat, $\mathcal{Q}_t$")
             plotter.plot_func(ax1,
-                        times_vec,np.array(work_fun),legendlabel=r"Work, $\mathcal{W}_t$")
+                        times_vec,np.array(work_fun),legendlabel=r"Work, $\mathcal{W}_t$",linestyle="dashed")
 
     # Adjust layout to prevent overlap
     plotter.format_ax(ax1,"Cost",Tf)
